@@ -181,11 +181,14 @@ document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
   document.addEventListener('mouseleave', function(){ visible=false; el.classList.remove('on'); });
 })();
 
-/* 5) Formulario de aplicación → luego agenda */
+/* 5) Formulario de aplicación → CRM → agenda */
+const CRM='https://beknown-crm.vercel.app';
+let leadId=null; // id del lead en el CRM, para asociarle la reserva de Calendly
 async function enviarAplicacion(data){
-  // CONECTAR ACÁ: enviar `data` al CRM (Notion/Airtable/webhook de n8n/Make).
-  // Ejemplo: await fetch('[URL_WEBHOOK]', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
-  return true;
+  const r=await fetch(CRM+'/api/aplicaciones', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok || !j.ok) throw new Error(j.error || 'No se pudo enviar');
+  leadId=j.id;
 }
 /* Agenda de Calendly: se carga recién después de aplicar, con el nombre precargado */
 function abrirAgenda(nombre){
@@ -207,6 +210,12 @@ function abrirAgenda(nombre){
 window.addEventListener('message', e=>{
   if(e.origin!=='https://calendly.com' || !e.data || e.data.event!=='calendly.event_scheduled') return;
   status.className='form__status'; status.textContent='¡Listo! Tu llamada quedó agendada. Te llegó la confirmación por mail.';
+  // avisa al CRM para que cargue la llamada en la agenda del equipo
+  const p=e.data.payload||{};
+  if(leadId && p.event && p.invitee){
+    fetch(CRM+'/api/calendly', {method:'POST', headers:{'Content-Type':'application/json'}, keepalive:true,
+      body:JSON.stringify({lead_id:leadId, event_uri:p.event.uri, invitee_uri:p.invitee.uri})}).catch(()=>{});
+  }
 });
 
 const form=document.getElementById('applyForm'), status=document.getElementById('formStatus');
@@ -216,14 +225,12 @@ form.addEventListener('submit', async (e)=>{
   const empty=req.find(el=>!el.value.trim());
   if(empty){ status.className='form__status err'; status.textContent='Completá todos los campos para enviar la aplicación.'; empty.focus(); return; }
   const data=Object.fromEntries(new FormData(form).entries());
-  try{
-    await enviarAplicacion(data);
-    status.className='form__status'; status.textContent='Aplicación enviada. Ahora elegí un horario en la agenda.';
-    abrirAgenda(data.nombre);
-    document.getElementById('agenda').scrollIntoView({behavior: reduceMotion?'auto':'smooth', block:'start'});
-  }catch(err){
-    status.className='form__status err'; status.textContent='No se pudo enviar. Probá de nuevo en unos minutos.';
-  }
+  const btn=form.querySelector('[type=submit]'); if(btn) btn.disabled=true;
+  try{ await enviarAplicacion(data); }catch(err){ /* si el CRM no responde, igual dejamos agendar */ }
+  if(btn) btn.disabled=false;
+  status.className='form__status'; status.textContent='Aplicación enviada. Ahora elegí un horario en la agenda.';
+  abrirAgenda(data.nombre);
+  document.getElementById('agenda').scrollIntoView({behavior: reduceMotion?'auto':'smooth', block:'start'});
 });
 
 document.getElementById('year').textContent=new Date().getFullYear();
