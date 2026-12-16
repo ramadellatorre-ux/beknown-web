@@ -671,7 +671,7 @@ button{ font-family:inherit; }
 .caso-x__steps dd{ margin:0; color:var(--ink-soft); }
 .caso-x__stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:var(--s2); margin-top:auto; }
 .caso-x__stats li{ background:var(--bg-soft); border-radius:12px; padding:var(--s2); display:grid; gap:4px; }
-.caso-x__stats b{ font-size:1.5rem; font-weight:800; color:var(--accent-ink); letter-spacing:-.02em; }
+.caso-x__stats b{ font-size:clamp(1.05rem,1.6vw,1.5rem); line-height:1.15; font-weight:800; color:var(--accent-ink); letter-spacing:-.02em; }
 .caso-x__stats span{ font-size:.85rem; color:var(--muted); line-height:1.3; }
 .faq__link{ color:var(--accent-ink); font-weight:600; text-decoration:underline; text-underline-offset:3px; }
 @media (max-width:900px){
