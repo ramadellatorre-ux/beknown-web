@@ -680,3 +680,7 @@ button{ font-family:inherit; }
   .caso-x__steps div{ grid-template-columns:1fr; gap:4px; }
 }
 @media (max-width:560px){ .caso-x__stats{ grid-template-columns:1fr; } }
+.caso-x + .caso-x{ margin-top:var(--s4); }
+.caso-x--rev{ grid-template-columns:minmax(0,7fr) minmax(0,5fr); }
+.caso-x--rev .caso-x__media{ order:2; }
+@media (max-width:900px){ .caso-x--rev{ grid-template-columns:1fr; } .caso-x--rev .caso-x__media{ order:0; } }
