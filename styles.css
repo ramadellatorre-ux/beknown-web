@@ -684,10 +684,15 @@ button{ font-family:inherit; }
 .caso-x--rev{ grid-template-columns:minmax(0,7fr) minmax(0,5fr); }
 .caso-x--rev .caso-x__media{ order:2; }
 @media (max-width:900px){ .caso-x--rev{ grid-template-columns:1fr; } .caso-x--rev .caso-x__media{ order:0; } }
-.caso-x--img{ grid-template-columns:1fr; }
+.caso-x--img{ grid-template-columns:minmax(0,7fr) minmax(0,5fr); }
 .caso-x--img .caso-x__media{ display:block; background:var(--bordo); }
 .caso-x--img .caso-x__media::after{ display:none; }
-.caso-x--img .caso-x__media img{ display:block; width:100%; height:auto; }
-.caso-x--img .caso-x__body{ padding:var(--s4) var(--s6); }
+.caso-x--img .caso-x__media img{ display:block; width:100%; height:100%; object-fit:cover; object-position:center; }
+.caso-x--img .caso-x__body{ padding:var(--s4); gap:var(--s2); }
+.caso-x--img .caso-x__steps div{ grid-template-columns:1fr; gap:4px; }
 .caso-x__who a{ color:var(--accent-ink); }
-@media (max-width:900px){ .caso-x--img .caso-x__body{ padding:var(--s3); } }
+@media (max-width:900px){
+  .caso-x--img{ grid-template-columns:1fr; }
+  .caso-x--img .caso-x__media img{ height:auto; aspect-ratio:4/5; object-position:100% center; }
+  .caso-x--img .caso-x__body{ padding:var(--s3); }
+}
