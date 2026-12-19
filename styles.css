@@ -684,3 +684,10 @@ button{ font-family:inherit; }
 .caso-x--rev{ grid-template-columns:minmax(0,7fr) minmax(0,5fr); }
 .caso-x--rev .caso-x__media{ order:2; }
 @media (max-width:900px){ .caso-x--rev{ grid-template-columns:1fr; } .caso-x--rev .caso-x__media{ order:0; } }
+.caso-x--img{ grid-template-columns:1fr; }
+.caso-x--img .caso-x__media{ display:block; background:var(--bordo); }
+.caso-x--img .caso-x__media::after{ display:none; }
+.caso-x--img .caso-x__media img{ display:block; width:100%; height:auto; }
+.caso-x--img .caso-x__body{ padding:var(--s4) var(--s6); }
+.caso-x__who a{ color:var(--accent-ink); }
+@media (max-width:900px){ .caso-x--img .caso-x__body{ padding:var(--s3); } }
